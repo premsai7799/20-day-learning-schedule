@@ -1,0 +1,941 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Data Engineering Interactive Roadmap (Dark Mode)</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.plot.ly/plotly-2.27.0.min.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap');
+        body { font-family: 'Inter', sans-serif; }
+        .chart-container { position: relative; width: 100%; max-width: 100%; height: 300px; }
+        .transition-height { transition: max-height 0.3s ease-in-out; }
+        /* Dark Scrollbar Styling */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #1c1917; } /* stone-900 */
+        ::-webkit-scrollbar-thumb { background: #57534e; border-radius: 4px; } /* stone-600 */
+        ::-webkit-scrollbar-thumb:hover { background: #78716c; } /* stone-500 */
+    </style>
+    <!-- Chosen Palette: Dark Neutrals (Stone/Zinc) with Amber Accents. Professional and high-contrast. -->
+    <!-- Application Structure Plan: Dashboard layout. Left Sidebar for Phase/Day navigation (Structure). Center Main panel for detailed Session content and "Copy Prompt" interaction (Action). Right Sidebar for dynamic visualizations (Context & Skills). This structure splits the linear list into manageable, actionable chunks. -->
+    <!-- Visualization & Content Choices: 
+         1. Radar Chart (Plotly) -> Goal: Inform/Context -> Shows skill distribution per phase (Python vs SQL vs Cloud) -> Justification: Helps user understand the 'flavor' of the current phase.
+         2. Donut Chart (Chart.js) -> Goal: Inform -> Shows Daily Time Split (Theory vs Practice) -> Justification: Reinforces the 8-hour breakdown.
+         3. Interactive Tab System -> Goal: Organize -> Breaks day into Sessions -> Justification: Prevents text overload. 
+    -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+</head>
+<body class="bg-stone-950 text-stone-200 h-screen overflow-hidden flex flex-col">
+
+    <!-- Header -->
+    <header class="bg-stone-900 border-b border-stone-800 p-4 flex justify-between items-center shadow-md z-10">
+        <div>
+            <h1 class="text-2xl font-bold tracking-tight text-stone-100">Data Engineering <span class="text-amber-500">Forge</span></h1>
+            <p class="text-xs text-stone-400 mt-1">20-Day Intensive Beginner to End-to-End Pipeline Roadmap</p>
+        </div>
+        <div class="hidden md:flex items-center space-x-4">
+            <div class="text-right">
+                <p class="text-xs font-semibold text-stone-500 uppercase">Total Commitment</p>
+                <p class="text-sm font-bold text-stone-300">160 Hours / 20 Days</p>
+            </div>
+            <div class="h-8 w-px bg-stone-700"></div>
+            <div class="text-right">
+                <p class="text-xs font-semibold text-stone-500 uppercase">Current View</p>
+                <p id="header-phase-display" class="text-sm font-bold text-amber-500">Phase 1</p>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content Grid -->
+    <main class="flex-1 flex flex-col md:flex-row overflow-hidden">
+        
+        <!-- Left Sidebar: Navigation -->
+        <aside class="w-full md:w-1/4 lg:w-1/5 bg-stone-900 border-r border-stone-800 flex flex-col overflow-y-auto">
+            <div class="p-4 bg-stone-800/50 font-semibold text-stone-300 sticky top-0 z-10 border-b border-stone-800">
+                Course Phases
+            </div>
+            <div id="nav-container" class="flex-1 p-2 space-y-2">
+                <!-- JS will populate navigation here -->
+            </div>
+        </aside>
+
+        <!-- Center Panel: Content Area -->
+        <section class="w-full bg-stone-950 overflow-y-auto p-6 relative" id="main-scroll">
+            
+            <!-- Intro Block for the Day -->
+            <div class="mb-6 border-b border-stone-800 pb-4">
+                <div class="flex items-center justify-between mb-2">
+                    <span id="day-badge" class="px-3 py-1 bg-amber-900/40 text-amber-300 border border-amber-700/50 text-xs font-bold rounded-full uppercase tracking-wide">Day 1</span>
+                    <span class="text-xs text-stone-500">8 Hour Schedule</span>
+                </div>
+                <h2 id="day-title" class="text-3xl font-bold text-stone-100 mb-2">Python Foundation</h2>
+                <p id="day-goal" class="text-stone-400 italic">Goal: Understand how to write basic scripts and control logic.</p>
+            </div>
+
+            <!-- Context Block -->
+            <div class="bg-stone-900 p-4 rounded-lg border border-stone-800 mb-8">
+                <h3 class="text-sm font-bold text-stone-300 mb-2 flex items-center">
+                    <span>📌 Session Guide</span>
+                </h3>
+                <p class="text-sm text-stone-400 leading-relaxed">
+                    This interactive guide splits your daily 8-hour commitment into four digestible blocks. 
+                    Select a session below to view the detailed <strong>Concepts List</strong> and the <strong>AI Tutor Prompt</strong>. 
+                    Copy the prompt to your preferred AI to start your personalized lesson.
+                </p>
+            </div>
+
+            <!-- Tabs for Sessions -->
+            <div class="flex space-x-1 bg-stone-900 p-1 rounded-lg mb-6 overflow-x-auto border border-stone-800">
+                <button class="session-tab flex-1 py-2 px-4 text-sm font-medium rounded-md focus:outline-none transition-colors duration-200 text-stone-400 hover:text-stone-200" onclick="switchSession(0)" id="tab-0">Session 1</button>
+                <button class="session-tab flex-1 py-2 px-4 text-sm font-medium rounded-md focus:outline-none transition-colors duration-200 text-stone-400 hover:text-stone-200" onclick="switchSession(1)" id="tab-1">Session 2</button>
+                <button class="session-tab flex-1 py-2 px-4 text-sm font-medium rounded-md focus:outline-none transition-colors duration-200 text-stone-400 hover:text-stone-200" onclick="switchSession(2)" id="tab-2">Session 3</button>
+                <button class="session-tab flex-1 py-2 px-4 text-sm font-medium rounded-md focus:outline-none transition-colors duration-200 text-stone-400 hover:text-stone-200" onclick="switchSession(3)" id="tab-3">Practice</button>
+            </div>
+
+            <!-- Dynamic Content Area -->
+            <div id="session-content" class="animate-fade-in">
+                <!-- Session details populated by JS -->
+            </div>
+
+        </section>
+
+    </main>
+
+    <script>
+        // --- Data Source ---
+        // structured directly from the provided Markdown roadmap
+        const roadmapData = [
+            {
+                phaseTitle: "Phase 1: Python Programming & Libraries",
+                days: [
+                    {
+                        day: 1,
+                        title: "Python Foundation",
+                        goal: "Understand how to write basic scripts and control logic.",
+                        sessions: [
+                            {
+                                type: "Session 1 (2 hours)",
+                                concepts: [
+                                    "Introduction to Python: compiled vs interpreted languages.",
+                                    "Variables and Data Types: Integers, Floats, Strings, Booleans.",
+                                    "Type Casting (implicit vs explicit).",
+                                    "Basic Operators: Arithmetic (+, -, *, /), Comparison (==, !=, >), Logical (and, or, not).",
+                                    "String Manipulation: Slicing, f-strings, .upper(), .lower(), .strip(), .replace()."
+                                ],
+                                prompt: "Teach me the following concepts in simple and complete detail: Python variables, data types (int, float, str, bool), type casting, arithmetic/comparison/logical operators, and string manipulation techniques (slicing, f-strings, common methods). Include code examples, beginner-friendly explanations, mini exercises for each concept, and a recap."
+                            },
+                            {
+                                type: "Session 2 (2 hours)",
+                                concepts: [
+                                    "Control Flow: if, elif, else statements.",
+                                    "Loops: for loops (iterating over ranges and sequences), while loops.",
+                                    "Loop Control: break, continue, pass.",
+                                    "Input/Output: input() function, print() formatting."
+                                ],
+                                prompt: "Teach me the following concepts in simple and complete detail: Python Control Flow (if/elif/else), For loops, While loops, and loop control statements (break/continue/pass). Explain how to take user input. Include code examples, beginner-friendly explanations, mini exercises, and a recap."
+                            },
+                            {
+                                type: "Session 3 (2 hours)",
+                                concepts: [
+                                    "Functions: Defining functions (def), parameters, arguments, return values.",
+                                    "Scope: Global vs Local variables.",
+                                    "Built-in functions vs User-defined functions.",
+                                    "Docstrings and commenting best practices."
+                                ],
+                                prompt: "Teach me the following concepts in simple and complete detail: Defining Python functions, parameters vs arguments, return statements, variable scope (global vs local), and writing docstrings. Include code examples, beginner-friendly explanations, mini exercises, and a recap."
+                            },
+                            {
+                                type: "Practice / Project (2 hours)",
+                                isProject: true,
+                                tasks: [
+                                    "Create a 'Grade Calculator': Take a numerical score input and return a letter grade (A, B, C) using functions and if/else.",
+                                    "Create a 'Number Guessing Game': The computer picks a number, and the user loops until they guess it, with hints ('Too high', 'Too low')."
+                                ]
+                            }
+                        ],
+                        skills: { Python: 5, SQL: 0, ETL: 0, Cloud: 0, Architecture: 1 }
+                    },
+                    {
+                        day: 2,
+                        title: "Data Structures",
+                        goal: "Learn how to store and organize data efficiently.",
+                        sessions: [
+                            {
+                                type: "Session 1",
+                                concepts: ["Lists: Creation, indexing, slicing, appending, inserting, removing, sorting.", "Tuples: Immutability, unpacking tuples, when to use Tuples vs Lists.", "Iterating through Lists and Tuples."],
+                                prompt: "Teach me the following concepts in simple and complete detail: Python Lists (creation, modification, methods like append/pop/sort) and Tuples (immutability, unpacking). Explain the difference between them. Include examples, beginner-friendly explanations, mini exercises, and a recap."
+                            },
+                            {
+                                type: "Session 2",
+                                concepts: ["Dictionaries: Key-Value pairs, accessing values, .get(), adding/updating entries, iterating over keys/values/items.", "Sets: Unique elements, union, intersection, difference, removing duplicates from lists."],
+                                prompt: "Teach me the following concepts in simple and complete detail: Python Dictionaries (key-value pairs, methods like .get(), .items(), .keys()) and Sets (mathematical operations like union/intersection, deduplication). Include examples, beginner-friendly explanations, mini exercises, and a recap."
+                            },
+                            {
+                                type: "Session 3",
+                                concepts: ["List Comprehensions (syntax and logic).", "Dictionary Comprehensions.", "Nested Data Structures (List of Dictionaries, Dictionary of Lists)."],
+                                prompt: "Teach me the following concepts in simple and complete detail: Python List Comprehensions, Dictionary Comprehensions, and working with Nested Data Structures (e.g., accessing a value deep inside a list of dictionaries). Include examples, beginner-friendly explanations, mini exercises, and a recap."
+                            },
+                            {
+                                type: "Practice / Project",
+                                isProject: true,
+                                tasks: ["Inventory System: Create a list of dictionaries where each dictionary is a product (id, name, price, quantity). Write functions to add a product, update quantity, and calculate total inventory value."]
+                            }
+                        ],
+                        skills: { Python: 5, SQL: 0, ETL: 0, Cloud: 0, Architecture: 1 }
+                    },
+                    {
+                        day: 3,
+                        title: "File Handling, Modules & APIs",
+                        goal: "Interact with the outside world (Files and APIs).",
+                        sessions: [
+                            {
+                                type: "Session 1",
+                                concepts: ["File I/O: open(), modes (r, w, a), reading lines, context managers (with open...).", "Handling CSV files with the built-in csv module.", "Handling JSON files with the built-in json module (load, dump)."],
+                                prompt: "Teach me the following concepts in simple and complete detail: Reading and writing text files in Python using 'with open', using the 'csv' module to read/write CSVs, and using the 'json' module to parse and save JSON data. Include examples, beginner-friendly explanations, mini exercises, and a recap."
+                            },
+                            {
+                                type: "Session 2",
+                                concepts: ["Exception Handling: try, except, else, finally.", "Common Errors: KeyError, ValueError, TypeError, FileNotFoundError.", "Importing Modules: Standard library (math, datetime, os) vs Creating your own modules."],
+                                prompt: "Teach me the following concepts in simple and complete detail: Python Exception Handling (try/except/finally), handling specific error types, and how to import and use standard libraries like 'datetime' and 'os'. Include examples, beginner-friendly explanations, mini exercises, and a recap."
+                            },
+                            {
+                                type: "Session 3",
+                                concepts: ["APIs Basics: HTTP methods (GET), Status Codes (200, 404, 500).", "Using the requests library in Python to fetch data.", "Parsing API responses (JSON) into Python dictionaries."],
+                                prompt: "Teach me the following concepts in simple and complete detail: What is an API, HTTP GET requests, HTTP status codes, using the Python 'requests' library to fetch data, and parsing the JSON response. Include examples, beginner-friendly explanations, mini exercises, and a recap."
+                            },
+                            {
+                                type: "Practice / Project",
+                                isProject: true,
+                                tasks: ["Crypto Fetcher: Write a script using requests to fetch Bitcoin price from a public API (like CoinGecko), parse the JSON, and append the timestamp and price to a CSV file called prices.csv."]
+                            }
+                        ],
+                        skills: { Python: 5, SQL: 0, ETL: 1, Cloud: 0, Architecture: 1 }
+                    },
+                    {
+                        day: 4,
+                        title: "Pandas for Data Engineering (Part 1)",
+                        goal: "Master the primary tool for Data Manipulation.",
+                        sessions: [
+                            {
+                                type: "Session 1",
+                                concepts: ["Introduction to Pandas: Series vs DataFrames.", "Loading Data: read_csv, read_json, read_excel.", "Inspecting Data: .head(), .info(), .describe(), .shape, .columns."],
+                                prompt: "Teach me the following concepts in simple and complete detail: Intro to Pandas Library, difference between Series and DataFrames, loading data using read_csv/read_json, and methods to inspect data (head, info, describe, shape). Include examples, beginner-friendly explanations, mini exercises, and a recap."
+                            },
+                            {
+                                type: "Session 2",
+                                concepts: ["Selecting Data: Selecting columns, selecting rows (loc, iloc).", "Filtering Data: Conditional selection (Boolean Indexing).", "Sorting Data: sort_values().", "Renaming Columns."],
+                                prompt: "Teach me the following concepts in simple and complete detail: Pandas DataFrame manipulation including selecting columns, filtering rows using boolean conditions, using .loc and .iloc, sorting values, and renaming columns. Include examples, beginner-friendly explanations, mini exercises, and a recap."
+                            },
+                            {
+                                type: "Session 3",
+                                concepts: ["Adding/Removing Columns.", "Basic Math operations on columns.", "String operations in Pandas (.str accessor).", "Date operations in Pandas (to_datetime, .dt accessor)."],
+                                prompt: "Teach me the following concepts in simple and complete detail: Adding and dropping columns in Pandas, performing math on columns, and using the .str accessor for text and .dt accessor for datetime manipulation. Include examples, beginner-friendly explanations, mini exercises, and a recap."
+                            },
+                            {
+                                type: "Practice / Project",
+                                isProject: true,
+                                tasks: ["Download a sample CSV (e.g., Titanic or Sales dataset).", "Load it into Pandas.", "Filter for specific conditions (e.g., Sales > 100).", "Create a new column called 'Tax' (10% of Sales).", "Save the filtered/modified data to a new CSV."]
+                            }
+                        ],
+                        skills: { Python: 5, SQL: 0, ETL: 2, Cloud: 0, Architecture: 0 }
+                    },
+                    {
+                        day: 5,
+                        title: "Pandas Advanced & Cleaning",
+                        goal: "Prepare data for analysis (The 'T' in ETL).",
+                        sessions: [
+                            {
+                                type: "Session 1",
+                                concepts: ["Handling Missing Data: .isna(), .fillna(), .dropna().", "Handling Duplicates: .duplicated(), .drop_duplicates().", "Type conversion (astype)."],
+                                prompt: "Teach me the following concepts in simple and complete detail: specific techniques for cleaning data in Pandas including detecting missing values, filling missing values (fillna), dropping nulls/duplicates, and converting column data types. Include examples, beginner-friendly explanations, mini exercises, and a recap."
+                            },
+                            {
+                                type: "Session 2",
+                                concepts: ["Aggregation: .groupby().", "Aggregate functions: sum(), mean(), count(), max().", "Pivot Tables (basics)."],
+                                prompt: "Teach me the following concepts in simple and complete detail: Performing aggregations in Pandas using .groupby(), applying functions like sum/mean/count to groups, and creating basic Pivot Tables. Include examples, beginner-friendly explanations, mini exercises, and a recap."
+                            },
+                            {
+                                type: "Session 3",
+                                concepts: ["Merging DataFrames: merge() (Inner, Left, Right, Outer joins).", "Concatenating DataFrames: concat().", "Writing to formats: to_csv, to_json, to_parquet (intro to parquet)."],
+                                prompt: "Teach me the following concepts in simple and complete detail: Merging Pandas DataFrames (inner, left, right, outer joins), concatenating DataFrames vertically, and saving data to CSV, JSON, and Parquet formats. Include examples, beginner-friendly explanations, mini exercises, and a recap."
+                            },
+                            {
+                                type: "Practice / Project",
+                                isProject: true,
+                                tasks: ["Sales Report: Create two CSVs: products.csv and sales.csv.", "Load both into Pandas.", "Merge them to get Product Names attached to Sales.", "Group by 'Product Name' to find total revenue.", "Handle missing values."]
+                            }
+                        ],
+                        skills: { Python: 5, SQL: 0, ETL: 3, Cloud: 0, Architecture: 0 }
+                    }
+                ]
+            },
+            {
+                phaseTitle: "Phase 2: SQL & Databases",
+                days: [
+                    {
+                        day: 6,
+                        title: "SQL Fundamentals",
+                        goal: "Retrieve data from a database.",
+                        sessions: [
+                            {
+                                type: "Session 1",
+                                concepts: ["What is a RDBMS? (Tables, Rows, Columns, Keys).", "SELECT statement (* vs specific).", "FROM clause.", "DISTINCT.", "LIMIT / TOP."],
+                                prompt: "Teach me the following concepts in simple and complete detail: Introduction to RDBMS concepts, writing SQL queries using SELECT, FROM, selecting specific columns vs *, using DISTINCT to find unique values, and limiting results. Include SQL code examples, beginner-friendly explanations, mini exercises, and a recap."
+                            },
+                            {
+                                type: "Session 2",
+                                concepts: ["Filtering data: WHERE clause.", "Comparison Operators (=, <>, >, <).", "Logical Operators: AND, OR, NOT, BETWEEN, IN."],
+                                prompt: "Teach me the following concepts in simple and complete detail: Filtering SQL data using the WHERE clause, standard comparison operators, and logical operators (AND, OR, NOT, BETWEEN, IN). Include SQL code examples, beginner-friendly explanations, mini exercises, and a recap."
+                            },
+                            {
+                                type: "Session 3",
+                                concepts: ["Pattern Matching: LIKE, Wildcards (%, _).", "Handling NULLs: IS NULL, IS NOT NULL.", "Sorting: ORDER BY (ASC, DESC)."],
+                                prompt: "Teach me the following concepts in simple and complete detail: SQL Pattern matching using LIKE and wildcards, correctly handling NULL values using IS NULL, and sorting results with ORDER BY. Include SQL code examples, beginner-friendly explanations, mini exercises, and a recap."
+                            },
+                            {
+                                type: "Practice / Project",
+                                isProject: true,
+                                tasks: ["Use an online SQL compiler (like SQLFiddle).", "Write queries to find specific customers, filter by date ranges, and sort top-selling products."]
+                            }
+                        ],
+                        skills: { Python: 1, SQL: 5, ETL: 0, Cloud: 0, Architecture: 2 }
+                    },
+                    {
+                        day: 7,
+                        title: "Joins & Unions",
+                        goal: "Combine data from multiple tables (Critical for DE).",
+                        sessions: [
+                            {
+                                type: "Session 1",
+                                concepts: ["Concept of Foreign Keys and Primary Keys.", "INNER JOIN: Syntax and logic (Venn diagram concept).", "Aliasing tables (AS)."],
+                                prompt: "Teach me the following concepts in simple and complete detail: Primary Keys vs Foreign Keys, performing SQL INNER JOINS, and using Table Aliases. Include visual descriptions (Venn diagrams), SQL code examples, beginner-friendly explanations, mini exercises, and a recap."
+                            },
+                            {
+                                type: "Session 2",
+                                concepts: ["LEFT JOIN (Left Outer Join).", "RIGHT JOIN.", "FULL OUTER JOIN.", "Understanding row multiplication (fan-out)."],
+                                prompt: "Teach me the following concepts in simple and complete detail: SQL LEFT JOIN, RIGHT JOIN, and FULL OUTER JOIN. Explain clearly what happens to missing data in these joins and the concept of row multiplication (fan-out). Include SQL code examples, beginner-friendly explanations, mini exercises, and a recap."
+                            },
+                            {
+                                type: "Session 3",
+                                concepts: ["UNION vs UNION ALL.", "Self Joins.", "Cross Joins (Cartesian products)."],
+                                prompt: "Teach me the following concepts in simple and complete detail: The difference between UNION and UNION ALL, how to perform Self Joins, and what a Cross Join is. Include SQL code examples, beginner-friendly explanations, mini exercises, and a recap."
+                            },
+                            {
+                                type: "Practice / Project",
+                                isProject: true,
+                                tasks: ["Create a query merging a Customers table and an Orders table.", "Find customers who have never placed an order (using Left Join and IS NULL)."]
+                            }
+                        ],
+                        skills: { Python: 1, SQL: 5, ETL: 1, Cloud: 0, Architecture: 2 }
+                    },
+                    {
+                        day: 8,
+                        title: "Aggregation & Grouping",
+                        goal: "Summarize data for reporting.",
+                        sessions: [
+                            {
+                                type: "Session 1",
+                                concepts: ["Aggregate Functions: COUNT(), SUM(), AVG(), MIN(), MAX().", "Using Aggregates with WHERE."],
+                                prompt: "Teach me the following concepts in simple and complete detail: SQL Aggregate functions (COUNT, SUM, AVG, MIN, MAX) and how they behave with NULL values. Include SQL code examples, beginner-friendly explanations, mini exercises, and a recap."
+                            },
+                            {
+                                type: "Session 2",
+                                concepts: ["GROUP BY clause.", "Rules of Grouping.", "Grouping by multiple columns."],
+                                prompt: "Teach me the following concepts in simple and complete detail: The SQL GROUP BY clause, the strict rules regarding selected columns vs grouped columns, and how to group by multiple fields. Include SQL code examples, beginner-friendly explanations, mini exercises, and a recap."
+                            },
+                            {
+                                type: "Session 3",
+                                concepts: ["Filtering Aggregates: HAVING clause.", "Difference between WHERE and HAVING.", "CASE WHEN statements."],
+                                prompt: "Teach me the following concepts in simple and complete detail: The SQL HAVING clause, the specific difference between WHERE and HAVING, and using CASE WHEN statements for conditional logic. Include SQL code examples, beginner-friendly explanations, mini exercises, and a recap."
+                            },
+                            {
+                                type: "Practice / Project",
+                                isProject: true,
+                                tasks: ["Calculate total sales per country.", "Find product categories that have an average price higher than $50 (using HAVING)."]
+                            }
+                        ],
+                        skills: { Python: 1, SQL: 5, ETL: 1, Cloud: 0, Architecture: 1 }
+                    },
+                    {
+                        day: 9,
+                        title: "Advanced SQL",
+                        goal: "Write complex, readable queries.",
+                        sessions: [
+                            {
+                                type: "Session 1",
+                                concepts: ["Subqueries in WHERE clause.", "Subqueries in FROM clause (Derived Tables).", "Subqueries in SELECT clause."],
+                                prompt: "Teach me the following concepts in simple and complete detail: Writing SQL Subqueries inside the WHERE, FROM, and SELECT clauses. Explain the execution order. Include SQL code examples, beginner-friendly explanations, mini exercises, and a recap."
+                            },
+                            {
+                                type: "Session 2",
+                                concepts: ["Common Table Expressions (CTEs) using WITH.", "Why CTEs are better than subqueries for readability.", "Recursive CTEs (Concept only)."],
+                                prompt: "Teach me the following concepts in simple and complete detail: SQL Common Table Expressions (CTEs) using the WITH clause, benefits of CTEs over subqueries for Data Engineering, and a brief intro to Recursive CTEs. Include SQL code examples, beginner-friendly explanations, mini exercises, and a recap."
+                            },
+                            {
+                                type: "Session 3",
+                                concepts: ["Window Functions Intro: OVER(), PARTITION BY.", "Ranking functions: ROW_NUMBER(), RANK(), DENSE_RANK()."],
+                                prompt: "Teach me the following concepts in simple and complete detail: Introduction to SQL Window Functions, specifically using OVER and PARTITION BY, and Ranking functions (ROW_NUMBER, RANK, DENSE_RANK). Include SQL code examples, beginner-friendly explanations, mini exercises, and a recap."
+                            },
+                            {
+                                type: "Practice / Project",
+                                isProject: true,
+                                tasks: ["Use a CTE to calculate 'Total Sales per Customer', then select only the top 5.", "Use ROW_NUMBER() to find the most recent order for every customer."]
+                            }
+                        ],
+                        skills: { Python: 1, SQL: 5, ETL: 2, Cloud: 0, Architecture: 2 }
+                    },
+                    {
+                        day: 10,
+                        title: "DDL, DML & Database Design",
+                        goal: "Create and manage the database structures.",
+                        sessions: [
+                            {
+                                type: "Session 1",
+                                concepts: ["DDL: CREATE TABLE, DROP TABLE, ALTER TABLE.", "Data Types in SQL.", "Constraints: PRIMARY KEY, NOT NULL, DEFAULT, UNIQUE."],
+                                prompt: "Teach me the following concepts in simple and complete detail: SQL DDL commands (CREATE, DROP, ALTER), common SQL Data Types, and setting constraints like PRIMARY KEY, NOT NULL, and UNIQUE. Include SQL code examples, beginner-friendly explanations, mini exercises, and a recap."
+                            },
+                            {
+                                type: "Session 2",
+                                concepts: ["DML: INSERT INTO, UPDATE, DELETE.", "Safe updates/deletes (using WHERE).", "Transactions: BEGIN, COMMIT, ROLLBACK."],
+                                prompt: "Teach me the following concepts in simple and complete detail: SQL DML commands (INSERT, UPDATE, DELETE), how to safely modify data, and the concept of Transactions (COMMIT/ROLLBACK). Include SQL code examples, beginner-friendly explanations, mini exercises, and a recap."
+                            },
+                            {
+                                type: "Session 3",
+                                concepts: ["Normalization: 1NF, 2NF, 3NF.", "Denormalization (for Warehousing).", "Indexing (Basic concept)."],
+                                prompt: "Teach me the following concepts in simple and complete detail: Database Normalization (1NF, 2NF, 3NF), why Data Engineers often Denormalize data, and a basic introduction to Database Indexes. Include examples, beginner-friendly explanations, mini exercises, and a recap."
+                            },
+                            {
+                                type: "Practice / Project",
+                                isProject: true,
+                                tasks: ["Mini-DB Project: Design a schema for a 'Library System' (Books, Members, Loans). Write the CREATE TABLE scripts with correct keys. Insert 5 dummy records into each."]
+                            }
+                        ],
+                        skills: { Python: 1, SQL: 5, ETL: 1, Cloud: 0, Architecture: 4 }
+                    }
+                ]
+            },
+            {
+                phaseTitle: "Phase 3: ETL/ELT & Data Warehousing",
+                days: [
+                    {
+                        day: 11,
+                        title: "ETL Concepts & Architecture",
+                        goal: "Understand how data moves.",
+                        sessions: [
+                            {
+                                type: "Session 1",
+                                concepts: ["What is ETL vs ELT?", "OLTP (Transactional) vs OLAP (Analytical)."],
+                                prompt: "Teach me the following concepts in simple and complete detail: The definition of ETL vs ELT, when to use which, and the critical difference between OLTP systems (like Postgres/MySQL apps) and OLAP systems (like Snowflake/Redshift). Include examples, beginner-friendly explanations, mini exercises, and a recap."
+                            },
+                            {
+                                type: "Session 2",
+                                concepts: ["Extraction methods: Full Load vs Incremental Load.", "Change Data Capture (CDC).", "Batch vs Stream Processing."],
+                                prompt: "Teach me the following concepts in simple and complete detail: Data Extraction strategies: Full Load vs Incremental Load, the concept of Change Data Capture (CDC), and the difference between Batch Processing and Stream Processing. Include examples, beginner-friendly explanations, mini exercises, and a recap."
+                            },
+                            {
+                                type: "Session 3",
+                                concepts: ["Python for ETL: Pandas as Transformation engine.", "Connecting Python to SQL: sqlalchemy / sqlite3."],
+                                prompt: "Teach me the following concepts in simple and complete detail: How to use Python as an ETL tool, specifically connecting Python to a SQL database using SQLAlchemy/SQLite3 and moving data between Python memory and the Database. Include code examples, beginner-friendly explanations, mini exercises, and a recap."
+                            },
+                            {
+                                type: "Practice / Project",
+                                isProject: true,
+                                tasks: ["Simple ETL Script: Write a Python script that reads a CSV (Extract), converts column names to uppercase and filters rows (Transform), and inserts the data into a local SQLite database (Load)."]
+                            }
+                        ],
+                        skills: { Python: 4, SQL: 3, ETL: 5, Cloud: 1, Architecture: 3 }
+                    },
+                    {
+                        day: 12,
+                        title: "Data Modeling for Warehouses",
+                        goal: "Structure data for analytics.",
+                        sessions: [
+                            {
+                                type: "Session 1",
+                                concepts: ["Dimensional Modeling concepts.", "Fact Tables vs Dimension Tables."],
+                                prompt: "Teach me the following concepts in simple and complete detail: Dimensional Modeling, the definition and purpose of Fact Tables vs Dimension Tables in a Data Warehouse. Include examples, beginner-friendly explanations, mini exercises, and a recap."
+                            },
+                            {
+                                type: "Session 2",
+                                concepts: ["Star Schema.", "Snowflake Schema.", "Star vs Snowflake pros/cons."],
+                                prompt: "Teach me the following concepts in simple and complete detail: The Star Schema and Snowflake Schema architecture. Compare them and explain why Star Schema is preferred for beginners. Include visual descriptions, beginner-friendly explanations, mini exercises, and a recap."
+                            },
+                            {
+                                type: "Session 3",
+                                concepts: ["Slowly Changing Dimensions (SCD).", "SCD Type 1 (Overwrite).", "SCD Type 2 (History)."],
+                                prompt: "Teach me the following concepts in simple and complete detail: Slowly Changing Dimensions (SCD), specifically detailing SCD Type 1 (overwrite) and SCD Type 2 (add new row for history). Include examples of when to use each, beginner-friendly explanations, mini exercises, and a recap."
+                            },
+                            {
+                                type: "Practice / Project",
+                                isProject: true,
+                                tasks: ["Schema Design: Take a raw dataset (like 'Sales Transaction Log') and draw out a Star Schema (One Fact Table, Three Dim Tables)."]
+                            }
+                        ],
+                        skills: { Python: 1, SQL: 3, ETL: 2, Cloud: 1, Architecture: 5 }
+                    },
+                    {
+                        day: 13,
+                        title: "Orchestration & Data Quality",
+                        goal: "Automate and trust your pipelines.",
+                        sessions: [
+                            {
+                                type: "Session 1",
+                                concepts: ["What is Orchestration?", "DAGs (Directed Acyclic Graphs).", "Intro to Airflow (Conceptual)."],
+                                prompt: "Teach me the following concepts in simple and complete detail: What is Data Pipeline Orchestration, what is a DAG (Directed Acyclic Graph), and a conceptual overview of Apache Airflow (Tasks, Operators, Dependencies) without needing complex installation. Include examples, beginner-friendly explanations, mini exercises, and a recap."
+                            },
+                            {
+                                type: "Session 2",
+                                concepts: ["Data Quality Checks.", "Null/Uniqueness checks.", "Schema validation."],
+                                prompt: "Teach me the following concepts in simple and complete detail: implementing Data Quality Checks in a pipeline, specifically checking for Nulls, Duplicates, and Schema validation. Include Python examples of how to assert these checks, beginner-friendly explanations, mini exercises, and a recap."
+                            },
+                            {
+                                type: "Session 3",
+                                concepts: ["Idempotency.", "Logging and Monitoring."],
+                                prompt: "Teach me the following concepts in simple and complete detail: The concept of Idempotency in Data Engineering (ensure re-running pipelines is safe) and the importance of Logging vs Printing. Include examples, beginner-friendly explanations, mini exercises, and a recap."
+                            },
+                            {
+                                type: "Practice / Project",
+                                isProject: true,
+                                tasks: ["Modify Day 11 script.", "Add a check for empty fields (stop if found).", "Make it Idempotent: delete existing data for date before inserting."]
+                            }
+                        ],
+                        skills: { Python: 3, SQL: 1, ETL: 5, Cloud: 2, Architecture: 4 }
+                    },
+                    {
+                        day: 14,
+                        title: "Mid-Point Project (ETL)",
+                        goal: "Build a robust, specialized ETL script.",
+                        sessions: [
+                            {
+                                type: "Session 1",
+                                concepts: ["Planning Source/Target.", "Structuring Python Projects (folders, main.py, config)."],
+                                prompt: "Teach me the following concepts in simple and complete detail: Best practices for structuring a Python Data Engineering project (folder structure, separating config, main logic, and database connections). Include examples, beginner-friendly explanations, mini exercises, and a recap."
+                            },
+                            {
+                                type: "Session 2",
+                                concepts: ["Environment Variables (hiding passwords).", "python-dotenv."],
+                                prompt: "Teach me the following concepts in simple and complete detail: Managing secrets and configuration using Environment Variables and the python-dotenv library. Include code examples, beginner-friendly explanations, mini exercises, and a recap."
+                            },
+                            {
+                                type: "Session 3",
+                                concepts: ["Coding project logic.", "Debugging logic."],
+                                prompt: "Teach me the following concepts in simple and complete detail: Strategies for debugging ETL scripts in Python, using breakpoints (pdb) or strategic logging to find data transformation errors. Include examples, beginner-friendly explanations, mini exercises, and a recap."
+                            },
+                            {
+                                type: "Practice / Project",
+                                isProject: true,
+                                tasks: ["Project: 'Weather to DB'.", "Use requests to fetch weather data for 3 cities.", "Transform: Kelvin to Celsius.", "Load: Insert into SQLite.", "Schedule: Run in a loop every 10 mins."]
+                            }
+                        ],
+                        skills: { Python: 5, SQL: 2, ETL: 5, Cloud: 1, Architecture: 3 }
+                    }
+                ]
+            },
+            {
+                phaseTitle: "Phase 4: Cloud & Big Data",
+                days: [
+                    {
+                        day: 15,
+                        title: "Cloud Fundamentals",
+                        goal: "Move from Local to Cloud Concepts.",
+                        sessions: [
+                            {
+                                type: "Session 1",
+                                concepts: ["Cloud Computing basics (IaaS, PaaS, SaaS).", "Object Storage (S3/GCS) as Data Lake."],
+                                prompt: "Teach me the following concepts in simple and complete detail: Introduction to Cloud Computing for Data Engineers, specifically Object Storage (like AWS S3 or GCS), concepts of buckets/objects, and why Object Storage is used as a Data Lake. Include examples, beginner-friendly explanations, mini exercises, and a recap."
+                            },
+                            {
+                                type: "Session 2",
+                                concepts: ["Compute Services (EC2/GCE).", "Serverless Functions (Lambda/GCF).", "IAM (Security)."],
+                                prompt: "Teach me the following concepts in simple and complete detail: Cloud Compute (Virtual Machines), Serverless Functions (AWS Lambda/GCF) for event-driven data processing, and IAM (Identity Access Management) basics. Include examples, beginner-friendly explanations, mini exercises, and a recap."
+                            },
+                            {
+                                type: "Session 3",
+                                concepts: ["Cloud Data Warehouses (Snowflake/BigQuery).", "Separation of Compute and Storage."],
+                                prompt: "Teach me the following concepts in simple and complete detail: Modern Cloud Data Warehouses (Snowflake, BigQuery, Redshift), and the architecture concept of 'Separation of Compute and Storage'. Include examples, beginner-friendly explanations, mini exercises, and a recap."
+                            },
+                            {
+                                type: "Practice / Project",
+                                isProject: true,
+                                tasks: ["Create free AWS/GCP account.", "Create a Bucket.", "Manually upload a CSV.", "Install CLI tool and list files."]
+                            }
+                        ],
+                        skills: { Python: 1, SQL: 1, ETL: 1, Cloud: 5, Architecture: 4 }
+                    },
+                    {
+                        day: 16,
+                        title: "Big Data & File Formats",
+                        goal: "Handle data that doesn't fit in Excel.",
+                        sessions: [
+                            {
+                                type: "Session 1",
+                                concepts: ["Vertical vs Horizontal Scaling.", "3 Vs of Big Data.", "Distributed Computing."],
+                                prompt: "Teach me the following concepts in simple and complete detail: Vertical vs Horizontal Scaling, the 3 Vs of Big Data, and the fundamental concept of Distributed Computing (clusters, nodes). Include examples, beginner-friendly explanations, mini exercises, and a recap."
+                            },
+                            {
+                                type: "Session 2",
+                                concepts: ["Row-oriented vs Columnar Storage.", "CSV vs Parquet vs Avro.", "Why Parquet is King."],
+                                prompt: "Teach me the following concepts in simple and complete detail: Row-oriented vs Columnar storage formats, and a comparison of CSV vs Parquet vs Avro files. Explain why Parquet is preferred for Big Data analytics. Include examples, beginner-friendly explanations, mini exercises, and a recap."
+                            },
+                            {
+                                type: "Session 3",
+                                concepts: ["Partitioning data.", "Compression (Snappy, Gzip)."],
+                                prompt: "Teach me the following concepts in simple and complete detail: Data Partitioning strategies in file systems (e.g., partitioning by year/month) and Data Compression codecs like Snappy/Gzip. Include examples, beginner-friendly explanations, mini exercises, and a recap."
+                            },
+                            {
+                                type: "Practice / Project",
+                                isProject: true,
+                                tasks: ["Take large CSV from Day 5.", "Save as .parquet. Compare size.", "Save again Partitioned by a column."]
+                            }
+                        ],
+                        skills: { Python: 3, SQL: 0, ETL: 3, Cloud: 4, Architecture: 4 }
+                    },
+                    {
+                        day: 17,
+                        title: "NoSQL & Hadoop Ecosystem",
+                        goal: "Broaden database knowledge.",
+                        sessions: [
+                            {
+                                type: "Session 1",
+                                concepts: ["SQL vs NoSQL.", "Redis, MongoDB, Cassandra concepts."],
+                                prompt: "Teach me the following concepts in simple and complete detail: Differences between SQL and NoSQL, and an overview of Key-Value Stores (Redis), Document Stores (MongoDB), and Wide-Column Stores. Include examples of use cases for each, beginner-friendly explanations, mini exercises, and a recap."
+                            },
+                            {
+                                type: "Session 2",
+                                concepts: ["Hadoop History (HDFS + MapReduce).", "Why Spark replaced MapReduce."],
+                                prompt: "Teach me the following concepts in simple and complete detail: A brief history of Hadoop, the HDFS architecture (blocks, replication), MapReduce, and why the industry moved to Spark. Include examples, beginner-friendly explanations, mini exercises, and a recap."
+                            },
+                            {
+                                type: "Session 3",
+                                concepts: ["Data Lakes vs Warehouses vs Lakehouses."],
+                                prompt: "Teach me the following concepts in simple and complete detail: The definitions and differences between a Data Lake, a Data Warehouse, and the modern Data Lakehouse architecture. Include examples, beginner-friendly explanations, mini exercises, and a recap."
+                            },
+                            {
+                                type: "Practice / Project",
+                                isProject: true,
+                                tasks: ["Install MongoDB (or Atlas).", "Insert a JSON document (user profile) using pymongo."]
+                            }
+                        ],
+                        skills: { Python: 2, SQL: 2, ETL: 2, Cloud: 3, Architecture: 4 }
+                    },
+                    {
+                        day: 18,
+                        title: "Intro to Apache Spark (PySpark)",
+                        goal: "The modern standard for Big Data processing.",
+                        sessions: [
+                            {
+                                type: "Session 1",
+                                concepts: ["What is Spark? (In-memory).", "PySpark (Python API).", "SparkSession, RDD basics."],
+                                prompt: "Teach me the following concepts in simple and complete detail: Introduction to Apache Spark and PySpark, the concept of In-Memory processing, setting up a SparkSession, and what an RDD is. Include examples, beginner-friendly explanations, mini exercises, and a recap."
+                            },
+                            {
+                                type: "Session 2",
+                                concepts: ["Spark DataFrames.", "PySpark Syntax: select, filter, groupBy.", "Lazy Evaluation."],
+                                prompt: "Teach me the following concepts in simple and complete detail: PySpark DataFrames vs Pandas DataFrames, basic syntax (select, filter, groupBy), and the critical concept of Lazy Evaluation (Transformations vs Actions) in Spark. Include code examples, beginner-friendly explanations, mini exercises, and a recap."
+                            },
+                            {
+                                type: "Session 3",
+                                concepts: ["Writing PySpark SQL.", "Reading/Writing Parquet in Spark."],
+                                prompt: "Teach me the following concepts in simple and complete detail: Running SQL queries directly on PySpark DataFrames and reading/writing Parquet files using PySpark. Include code examples, beginner-friendly explanations, mini exercises, and a recap."
+                            },
+                            {
+                                type: "Practice / Project",
+                                isProject: true,
+                                tasks: ["Install PySpark.", "Write script: Init Session, read CSV, filter, group by, count.", "Compare logging speed to Pandas."]
+                            }
+                        ],
+                        skills: { Python: 4, SQL: 3, ETL: 4, Cloud: 3, Architecture: 1 }
+                    }
+                ]
+            },
+            {
+                phaseTitle: "Phase 5: Capstone & Portfolio",
+                days: [
+                    {
+                        day: 19,
+                        title: "Building the Pipeline",
+                        goal: "Connect everything into a single flow.",
+                        sessions: [
+                            {
+                                type: "Session 1",
+                                concepts: ["Designing Capstone Architecture.", "Plan: API -> Python -> Parquet (Lake) -> SQL (Warehouse)."],
+                                prompt: "Teach me the following concepts in simple and complete detail: How to design a multi-stage Data Pipeline architecture: Source -> Raw Data Lake (Parquet) -> Data Warehouse (SQL). Help me plan the code structure for this capstone. Include examples, beginner-friendly explanations, mini exercises, and a recap."
+                            },
+                            {
+                                type: "Session 2",
+                                concepts: ["Coding Extract & Transform.", "Implementing Data Lake storage."],
+                                prompt: "Teach me the following concepts in simple and complete detail: Best practices for coding the Extract/Transform layer in a pipeline, specifically saving intermediate data as Parquet files to simulate a Data Lake. Include code examples, beginner-friendly explanations, mini exercises, and a recap."
+                            },
+                            {
+                                type: "Session 3",
+                                concepts: ["Coding Load Layer.", "Reading Parquet and inserting to SQL."],
+                                prompt: "Teach me the following concepts in simple and complete detail: Coding the Load layer of a pipeline: Reading Parquet files and inserting that data efficiently into a SQL database using Python. Include code examples, beginner-friendly explanations, mini exercises, and a recap."
+                            },
+                            {
+                                type: "Practice / Project",
+                                isProject: true,
+                                tasks: ["Execute the Pipeline. Ensure data flows from API -> Parquet -> SQL without errors."]
+                            }
+                        ],
+                        skills: { Python: 5, SQL: 4, ETL: 5, Cloud: 2, Architecture: 5 }
+                    },
+                    {
+                        day: 20,
+                        title: "Documentation & Portfolio",
+                        goal: "Make your work visible and employable.",
+                        sessions: [
+                            {
+                                type: "Session 1",
+                                concepts: ["Git & GitHub basics.", ".gitignore importance."],
+                                prompt: "Teach me the following concepts in simple and complete detail: Git and GitHub basics for Data Engineers, specifically 'init', 'add', 'commit', 'push', and the critical importance of .gitignore to hide secrets and virtual environments. Include examples, beginner-friendly explanations, mini exercises, and a recap."
+                            },
+                            {
+                                type: "Session 2",
+                                concepts: ["Writing a README.md.", "Documentation sections."],
+                                prompt: "Teach me the following concepts in simple and complete detail: How to write a professional README.md for a Data Engineering project. What sections are required (Installation, Usage, Architecture)? Include a template, beginner-friendly explanations, mini exercises, and a recap."
+                            },
+                            {
+                                type: "Session 3",
+                                concepts: ["Code Refactoring.", "Comments & Modularization (utils.py)."],
+                                prompt: "Teach me the following concepts in simple and complete detail: Code Refactoring best practices for Python: adding meaningful comments, naming conventions, and modularizing code by moving functions into separate files. Include examples, beginner-friendly explanations, mini exercises, and a recap."
+                            },
+                            {
+                                type: "Practice / Project",
+                                isProject: true,
+                                tasks: ["Create GitHub Repo.", "Push Capstone.", "Verify README.", "Celebrate!"]
+                            }
+                        ],
+                        skills: { Python: 2, SQL: 0, ETL: 1, Cloud: 1, Architecture: 3 }
+                    }
+                ]
+            }
+        ];
+
+        // --- State Management ---
+        let state = {
+            phaseIndex: 0,
+            dayIndex: 0,
+            sessionIndex: 0
+        };
+
+        // --- DOM Elements ---
+        const navContainer = document.getElementById('nav-container');
+        const dayBadge = document.getElementById('day-badge');
+        const dayTitle = document.getElementById('day-title');
+        const dayGoal = document.getElementById('day-goal');
+        const sessionContent = document.getElementById('session-content');
+        const headerPhaseDisplay = document.getElementById('header-phase-display');
+
+        // --- Initialization ---
+        function init() {
+            renderNavigation();
+            loadDay(0, 0); // Load Day 1 Phase 1
+            renderDonutChart();
+            renderRadarChart();
+        }
+
+        // --- Navigation Rendering ---
+        function renderNavigation() {
+            navContainer.innerHTML = '';
+            
+            roadmapData.forEach((phase, pIndex) => {
+                // Phase Header
+                const phaseHeader = document.createElement('div');
+                phaseHeader.className = `px-4 py-2 text-xs font-bold uppercase tracking-wider text-stone-500 mt-2 ${pIndex === 0 ? 'mt-0' : ''}`;
+                phaseHeader.textContent = phase.phaseTitle;
+                navContainer.appendChild(phaseHeader);
+
+                // Days List
+                const dayList = document.createElement('div');
+                dayList.className = "flex flex-col space-y-1 mb-2";
+                
+                phase.days.forEach((dayObj, dIndex) => {
+                    const btn = document.createElement('button');
+                    btn.className = `text-left px-4 py-2 text-sm rounded-md transition-all duration-200 flex justify-between items-center group
+                        ${(pIndex === state.phaseIndex && dIndex === state.dayIndex) 
+                            ? 'bg-amber-900/50 text-amber-200 font-semibold border border-amber-800/30' 
+                            : 'hover:bg-stone-800 text-stone-400'}`;
+                    
+                    btn.innerHTML = `
+                        <span>Day ${dayObj.day}</span>
+                        <span class="text-xs text-stone-600 opacity-0 group-hover:opacity-100 transition-opacity">${dayObj.title.substring(0, 15)}...</span>
+                    `;
+                    
+                    btn.onclick = () => {
+                        state.phaseIndex = pIndex;
+                        state.dayIndex = dIndex;
+                        state.sessionIndex = 0; // Reset to session 1 on day switch
+                        renderNavigation(); // Re-render to update active class
+                        loadDay(pIndex, dIndex);
+                    };
+                    dayList.appendChild(btn);
+                });
+                navContainer.appendChild(dayList);
+            });
+        }
+
+        // --- Core Content Logic ---
+        function loadDay(pIdx, dIdx) {
+            const currentDay = roadmapData[pIdx].days[dIdx];
+            
+            // Update Header info
+            dayBadge.textContent = `Day ${currentDay.day}`;
+            dayTitle.textContent = currentDay.title;
+            dayGoal.textContent = `Goal: ${currentDay.goal}`;
+            headerPhaseDisplay.textContent = roadmapData[pIdx].phaseTitle.split(':')[0];
+
+            // Update Tabs
+            document.querySelectorAll('.session-tab').forEach((tab, index) => {
+                if(index === state.sessionIndex) {
+                    tab.classList.remove('text-stone-400', 'hover:text-stone-200');
+                    tab.classList.add('bg-stone-800', 'text-amber-400', 'shadow-sm', 'border', 'border-stone-700');
+                } else {
+                    tab.classList.add('text-stone-400', 'hover:text-stone-200');
+                    tab.classList.remove('bg-stone-800', 'text-amber-400', 'shadow-sm', 'border', 'border-stone-700');
+                }
+            });
+
+            // Update Content based on current Session Index
+            const session = currentDay.sessions[state.sessionIndex];
+            renderSessionContent(session);
+            
+            // Update Radar Chart
+            updateRadarChart(currentDay.skills);
+        }
+
+        function switchSession(index) {
+            state.sessionIndex = index;
+            loadDay(state.phaseIndex, state.dayIndex);
+        }
+
+        function renderSessionContent(session) {
+            let html = '';
+
+            // Title
+            html += `<h3 class="text-xl font-bold text-stone-200 mb-4 flex items-center gap-2">
+                ${session.type.includes("Project") ? "🛠️" : "📚"} ${session.type}
+            </h3>`;
+
+            // Concepts List or Tasks
+            if (session.isProject) {
+                html += `<div class="bg-emerald-950/30 border-l-4 border-emerald-600 p-4 mb-6 rounded-r-lg">
+                    <h4 class="font-bold text-emerald-300 mb-2">Hands-on Tasks</h4>
+                    <ul class="list-disc list-inside space-y-2 text-stone-300">
+                        ${session.tasks.map(t => `<li>${t}</li>`).join('')}
+                    </ul>
+                </div>`;
+            } else {
+                html += `<div class="bg-stone-900 border border-stone-800 rounded-lg p-5 mb-6 shadow-sm">
+                    <h4 class="font-bold text-stone-300 mb-3 border-b border-stone-800 pb-2">Key Concepts</h4>
+                    <ul class="space-y-2">
+                        ${session.concepts.map(c => `<li class="flex items-start gap-2 text-stone-400"><span class="text-amber-600 mt-1">▸</span><span>${c}</span></li>`).join('')}
+                    </ul>
+                </div>`;
+
+                // Prompt Box
+                html += `<div class="relative group">
+                    <label class="block text-xs font-bold text-stone-500 uppercase mb-1">AI Tutor Prompt (Copy & Paste)</label>
+                    <div class="bg-black/40 text-stone-300 border border-stone-800 p-4 rounded-lg font-mono text-sm relative">
+                        <p id="prompt-text" class="text-amber-100/90">${session.prompt}</p>
+                        <button onclick="copyPrompt('${session.prompt.replace(/'/g, "\\'")}')" class="absolute top-2 right-2 bg-stone-800 hover:bg-stone-700 text-stone-300 text-xs px-3 py-1 rounded transition-colors border border-stone-700">
+                            Copy
+                        </button>
+                    </div>
+                </div>`;
+            }
+
+            sessionContent.innerHTML = html;
+        }
+
+        function copyPrompt(text) {
+            navigator.clipboard.writeText(text).then(() => {
+                alert("Prompt copied to clipboard! Ready to paste into ChatGPT/Claude.");
+            });
+        }
+
+        // --- Charts ---
+        
+        let radarChartInstance = null;
+        let donutChartInstance = null;
+
+        function renderDonutChart() {
+            const ctx = document.getElementById('donutChart').getContext('2d');
+            donutChartInstance = new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Theory', 'Practice'],
+                    datasets: [{
+                        data: [6, 2], // Standard 8h split
+                        backgroundColor: ['#57534e', '#d97706'], // stone-600, amber-600
+                        borderWidth: 0,
+                        hoverOffset: 4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    cutout: '70%',
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: { enabled: true }
+                    }
+                }
+            });
+        }
+
+        function renderRadarChart() {
+            // Plotly Radar Chart
+            // Initial Data (Day 1)
+            const data = [{
+                type: 'scatterpolar',
+                r: [5, 0, 0, 0, 1],
+                theta: ['Python', 'SQL', 'ETL', 'Cloud', 'Arch'],
+                fill: 'toself',
+                fillcolor: 'rgba(217, 119, 6, 0.2)', // Amber-600 with opacity
+                line: {
+                    color: '#f59e0b' // amber-500
+                }
+            }];
+
+            const layout = {
+                polar: {
+                    bgcolor: 'rgba(0,0,0,0)',
+                    radialaxis: {
+                        visible: true,
+                        range: [0, 5],
+                        tickfont: { size: 8, color: '#78716c' }, // stone-500
+                        gridcolor: '#44403c', // stone-700
+                        linecolor: '#44403c' // stone-700
+                    },
+                    angularaxis: {
+                        tickfont: { size: 10, color: '#a8a29e', family: 'Inter' }, // stone-400
+                        gridcolor: '#44403c', // stone-700
+                        linecolor: '#44403c'
+                    }
+                },
+                showlegend: false,
+                margin: { t: 20, b: 20, l: 30, r: 30 },
+                paper_bgcolor: "rgba(0,0,0,0)",
+                plot_bgcolor: "rgba(0,0,0,0)",
+                height: 250,
+                font: { color: '#e7e5e4' } // stone-200
+            };
+
+            Plotly.newPlot('radarChart', data, layout, {displayModeBar: false, responsive: true});
+        }
+
+        function updateRadarChart(skills) {
+            const update = {
+                r: [[skills.Python, skills.SQL, skills.ETL, skills.Cloud, skills.Architecture]]
+            };
+            Plotly.restyle('radarChart', update);
+        }
+
+        // Run Init
+        init();
+
+    </script>
+</body>
+</html>
